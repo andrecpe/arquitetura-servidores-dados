@@ -1,38 +1,196 @@
-# Pedal de Bairro: site estático atrás de um proxy reverso Nginx.
+# Pedal de Bairro: front Angular, 6 microsserviços Quarkus, Postgres, proxy reverso Nginx
+# e observabilidade (Prometheus + Grafana + exportadores).
 #
-#   navegador -> pedal-de-bairro.test (hosts -> 127.0.0.1) -> proxy:80 -> site:80
+#   navegador -> pedal-de-bairro.test (hosts -> 127.0.0.1) -> proxy -> frontend | /api/<serviço>
 #
-# Subir:    docker compose up -d --build
-# Encerrar: docker compose down
-# Com HTTPS: docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# Subir:     docker compose up -d --build --wait
+# Escalar:   docker compose up -d --scale catalogo=3 --no-recreate
+# Encerrar:  docker compose down            (os dados ficam no volume; -v apaga)
+# HTTPS:     docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build --wait
+# Dev:       docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build --wait
 
 name: pedal-de-bairro
 
+# Endurecimento aplicado a todos os containers de aplicação (boas práticas de produção).
+x-seguro: &seguro
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - interna
+
+x-servico: &servico
+  <<: *seguro
+  environment:
+    DB_URL: jdbc:postgresql://postgres:5432/pedal
+    DB_USER: pedal
+    DB_PASSWORD: ${POSTGRES_PASSWORD:-pedal-local}
+  depends_on:
+    postgres:
+      condition: service_healthy
+  deploy:
+    resources:
+      limits:
+        cpus: "0.50"
+        memory: 256M
+
 services:
-  site:
-    build: ./site
-    image: pedal-site:local
-    # Sem "ports": o site só é acessível pela rede interna, através do proxy.
-    expose:
-      - "80"
-    networks:
-      - interna
-    restart: unless-stopped
+  # ---------- Dados ----------
+  postgres:
+    <<: *seguro
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: pedal
+      POSTGRES_USER: pedal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pedal-local}
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    cap_drop: []
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pedal -d pedal"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ---------- Microsserviços (Quarkus) ----------
+  catalogo:
+    <<: *servico
+    build: { context: ./services, args: { SERVICO: catalogo } }
+    image: ${REGISTRO:-pedal}/pedal-catalogo:${TAG:-local}
+
+  clientes:
+    <<: *servico
+    build: { context: ./services, args: { SERVICO: clientes } }
+    image: ${REGISTRO:-pedal}/pedal-clientes:${TAG:-local}
+
+  orcamentos:
+    <<: *servico
+    build: { context: ./services, args: { SERVICO: orcamentos } }
+    image: ${REGISTRO:-pedal}/pedal-orcamentos:${TAG:-local}
+
+  agenda:
+    <<: *servico
+    build: { context: ./services, args: { SERVICO: agenda } }
+    image: ${REGISTRO:-pedal}/pedal-agenda:${TAG:-local}
+
+  ordens:
+    <<: *servico
+    build: { context: ./services, args: { SERVICO: ordens } }
+    image: ${REGISTRO:-pedal}/pedal-ordens:${TAG:-local}
+
+  estoque:
+    <<: *servico
+    build: { context: ./services, args: { SERVICO: estoque } }
+    image: ${REGISTRO:-pedal}/pedal-estoque:${TAG:-local}
+
+  # ---------- Web ----------
+  frontend:
+    <<: *seguro
+    build: ./frontend
+    image: ${REGISTRO:-pedal}/pedal-frontend:${TAG:-local}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
 
   proxy:
+    <<: *seguro
     build: ./proxy
-    image: pedal-proxy:local
+    image: ${REGISTRO:-pedal}/pedal-proxy:${TAG:-local}
     depends_on:
-      site:
+      frontend:
         condition: service_healthy
     ports:
-      # Publicado só em 127.0.0.1: a demonstração não fica exposta na rede local.
-      # Se a porta 80 estiver ocupada, troque por "127.0.0.1:8081:80".
-      - "127.0.0.1:80:80"
-    networks:
-      - interna
-    restart: unless-stopped
+      # Só em 127.0.0.1: a demonstração não fica exposta na rede local.
+      # Porta 80 ocupada? Troque por "127.0.0.1:8081:8080".
+      - "127.0.0.1:80:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 64M
+
+  # ---------- Observabilidade (open source) ----------
+  prometheus:
+    <<: *seguro
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./observabilidade/prometheus:/etc/prometheus:ro
+      - dados-prometheus:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  grafana:
+    <<: *seguro
+    image: grafana/grafana-oss:13.0.2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin-local}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_LOG_MODE: console
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/pedal-de-bairro.json
+    volumes:
+      - ./observabilidade/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observabilidade/grafana/dashboards:/etc/grafana/dashboards:ro
+      - dados-grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:3000:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  nginx-exporter:
+    <<: *seguro
+    image: nginx/nginx-prometheus-exporter:1.5.3
+    command: ["--nginx.scrape-uri=http://proxy:8081/nginx_status"]
+    depends_on:
+      - proxy
+
+  postgres-exporter:
+    <<: *seguro
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    environment:
+      DATA_SOURCE_URI: postgres:5432/pedal?sslmode=disable
+      DATA_SOURCE_USER: pedal
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:-pedal-local}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 networks:
   interna:
     driver: bridge
+
+volumes:
+  dados-postgres:
+  dados-prometheus:
+  dados-grafana:

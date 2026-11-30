@@ -1,0 +1,44 @@
+# Regras de alerta (visíveis em http://127.0.0.1:9090/alerts).
+# Em produção, um Alertmanager mandaria estes alertas por e-mail, Telegram ou Slack.
+groups:
+  - name: pedal-de-bairro
+    rules:
+      - alert: ServicoFora
+        expr: up{job="microsservicos"} == 0
+        for: 1m
+        labels: { severidade: critica }
+        annotations:
+          resumo: "Microsserviço {{ $labels.servico }} ({{ $labels.instance }}) não responde"
+
+      - alert: BancoFora
+        expr: pg_up == 0
+        for: 1m
+        labels: { severidade: critica }
+        annotations:
+          resumo: "O Postgres não está respondendo ao exportador"
+
+      - alert: LatenciaAlta
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, servico) (rate(http_server_requests_seconds_bucket{uri!~"/q/.*"}[5m]))
+          ) > 0.5
+        for: 5m
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "p95 de {{ $labels.servico }} acima de 500 ms"
+
+      - alert: ErrosDoServidor
+        expr: |
+          sum by (servico) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            / sum by (servico) (rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "Mais de 5% de respostas 5xx em {{ $labels.servico }}"
+
+      - alert: PecasParaRepor
+        expr: max(pedal_estoque_pecas_para_repor) > 0
+        for: 10m
+        labels: { severidade: info }
+        annotations:
+          resumo: "{{ $value }} peça(s) no estoque mínimo: fazer pedido ao fornecedor"

@@ -1,0 +1,62 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="faixa topo-linha">
+    <a
+      class="marca"
+      routerLink="/"
+      (click)="fecharMenu()"
+      aria-label="Pedal de Bairro, página inicial"
+    >
+      <app-logo />
+      <span>Pedal de Bairro</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-botao"
+      [attr.aria-expanded]="menuAberto()"
+      aria-controls="menu-principal"
+      (click)="alternarMenu()"
+    >
+      {{ menuAberto() ? 'Fechar' : 'Menu' }}
+    </button>
+
+    <nav id="menu-principal" class="menu" [class.aberto]="menuAberto()" aria-label="Principal">
+      @for (link of links; track link.caminho) {
+        <a
+          [routerLink]="link.caminho"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: link.exato }"
+          (click)="fecharMenu()"
+          >{{ link.rotulo }}</a
+        >
+      }
+      <a class="menu-oficina" routerLink="/oficina" routerLinkActive="ativo" (click)="fecharMenu()"
+        >Oficina</a
+      >
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="rodape">
+  <div class="faixa rodape-grade">
+    <div>
+      <p class="rodape-marca">Pedal de Bairro</p>
+      <p>Rua das Magnólias, 210 · Vila Esperança · São Paulo/SP</p>
+      <p>(11) 5555-0142 · orcamento&#64;pedal-de-bairro.test</p>
+    </div>
+    <div>
+      <p class="rodape-titulo">Horário</p>
+      <p>Segunda a sexta, 8h às 18h</p>
+      <p>Sábado, 8h às 13h</p>
+    </div>
+    <p class="rodape-nota">
+      Negócio fictício criado para o Projeto 2 de Arquitetura de Serviços e Dados.
+    </p>
+  </div>
+</footer>

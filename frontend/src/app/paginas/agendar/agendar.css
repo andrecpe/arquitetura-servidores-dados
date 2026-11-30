@@ -1,0 +1,44 @@
+.rotulo-horarios {
+  font-size: 1.1rem;
+  margin-top: 8px;
+}
+
+.horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.horario {
+  flex-direction: column;
+  gap: 0;
+  min-height: 64px;
+  padding: 6px;
+}
+
+.horario span {
+  font-size: 1.15rem;
+}
+
+.horario small {
+  font-weight: 500;
+  color: var(--suave);
+}
+
+.horario.escolhido {
+  background: var(--amarelo);
+}
+
+.escolha {
+  font-weight: 700;
+  text-transform: capitalize;
+  min-height: 1.6em;
+}
+
+.confirmacao {
+  max-width: 640px;
+}
+
+.confirmacao h2 {
+  text-transform: capitalize;
+}

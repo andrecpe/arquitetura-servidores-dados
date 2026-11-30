@@ -1,0 +1,109 @@
+<div class="faixa">
+  <header class="cabecalho-pagina">
+    <h1>Pedir orçamento</h1>
+    <p>
+      Conte o que está acontecendo com a bicicleta. Respondemos em até 2 horas no horário de
+      funcionamento.
+    </p>
+  </header>
+
+  @if (enviado(); as pedido) {
+    <section class="cartao confirmacao" aria-live="polite">
+      <p class="selo ok">Pedido recebido</p>
+      <h2>Orçamento nº {{ pedido.id }}</h2>
+      @if (pedido.valorEstimado !== null) {
+        <p>
+          Estimativa de mão de obra:
+          <strong class="dinheiro">{{ pedido.valorEstimado | currency: 'BRL' }}</strong>. O valor
+          final é confirmado depois que o mecânico avaliar a bicicleta.
+        </p>
+      } @else {
+        <p>
+          O mecânico vai avaliar o pedido e mandar o valor pelo contato
+          <strong>{{ pedido.contato }}</strong>.
+        </p>
+      }
+      <div class="acoes">
+        <a class="botao primario" routerLink="/agendar">Agendar a entrega</a>
+        <button type="button" (click)="novoPedido()">Fazer outro pedido</button>
+      </div>
+    </section>
+  } @else {
+    <form class="grade-2" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="cartao">
+        <div class="campo">
+          <label for="nome">Seu nome</label>
+          <input id="nome" formControlName="nome" autocomplete="name" />
+          @if (invalido('nome')) {
+            <span class="erro-campo">Informe seu nome.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="contato">Telefone ou e-mail</label>
+          <input
+            id="contato"
+            formControlName="contato"
+            autocomplete="tel"
+            placeholder="(11) 95555-0000"
+          />
+          @if (invalido('contato')) {
+            <span class="erro-campo">Informe como falar com você.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="bicicleta">Bicicleta</label>
+          <input id="bicicleta" formControlName="bicicleta" placeholder="Marca, modelo e aro" />
+          @if (invalido('bicicleta')) {
+            <span class="erro-campo">Conte qual é a bicicleta.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="descricao">O que está acontecendo?</label>
+          <textarea
+            id="descricao"
+            formControlName="descricao"
+            rows="5"
+            placeholder="Ex.: o freio traseiro está rangendo e o câmbio pula marcha"
+          ></textarea>
+          @if (invalido('descricao')) {
+            <span class="erro-campo">Descreva o problema.</span>
+          }
+        </div>
+        @if (erro()) {
+          <p class="aviso erro" role="alert">{{ erro() }}</p>
+        }
+        <button class="primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar pedido' }}
+        </button>
+      </div>
+
+      <aside class="painel">
+        <h2 class="titulo-servicos">Já sabe o serviço?</h2>
+        <p class="dica">Marque para ver uma estimativa. É opcional.</p>
+        <ul class="lista-servicos">
+          @for (s of servicos(); track s.id) {
+            <li>
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="selecionados().has(s.id)"
+                  (change)="alternar(s.id)"
+                />
+                <span>{{ s.nome }}</span>
+                <span class="dinheiro">{{ s.preco | currency: 'BRL' }}</span>
+              </label>
+            </li>
+          } @empty {
+            <li class="dica">
+              Catálogo indisponível no momento. Você pode enviar o pedido mesmo assim.
+            </li>
+          }
+        </ul>
+        <p class="total" aria-live="polite">
+          <span>Estimativa</span>
+          <strong class="dinheiro">{{ estimativa() | currency: 'BRL' }}</strong>
+        </p>
+      </aside>
+    </form>
+  }
+</div>

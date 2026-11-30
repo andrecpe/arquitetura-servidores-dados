@@ -1,3 +1,0 @@
-NAME                      IMAGE               STATUS                        PORTS
-pedal-de-bairro-proxy-1   pedal-proxy:local   Up 16 seconds (healthy)       127.0.0.1:80->80/tcp
-pedal-de-bairro-site-1    pedal-site:local    Up About a minute (healthy)   80/tcp

@@ -1,4 +1,15 @@
 # Certificado e chave locais (gerados por scripts/gerar-certificado.sh)
 proxy/certs/
 *.key
+
+# Segredos locais
+.env
+
+# Build
+services/**/target/
 pagina.html
+
+# IDEs
+.idea/
+*.iml
+.vscode/

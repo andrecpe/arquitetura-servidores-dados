@@ -1,0 +1,117 @@
+<section class="hero">
+  <div class="faixa hero-grade">
+    <div class="hero-texto">
+      <p class="selo amarelo-forte">Oficina de bairro desde 2014</p>
+      <h1>Sua bicicleta pronta para rodar no mesmo dia.</h1>
+      <p class="hero-sub">
+        Mecânico experiente, peças de qualidade e preço combinado antes do serviço.
+      </p>
+      <div class="hero-acoes">
+        <a class="botao primario" routerLink="/orcamento">Pedir orçamento</a>
+        <a class="botao" routerLink="/agendar">Agendar horário</a>
+      </div>
+      <p class="hero-rastreio">
+        Já deixou a bike aqui? <a routerLink="/acompanhar">Acompanhe o reparo</a>
+      </p>
+    </div>
+
+    <svg
+      class="ilustra"
+      viewBox="0 0 360 240"
+      role="img"
+      aria-label="Ilustração de uma bicicleta na oficina"
+    >
+      <rect x="0" y="196" width="360" height="44" class="chao" />
+      <g class="engrenagem">
+        <circle cx="300" cy="58" r="30" />
+        <circle cx="300" cy="58" r="11" class="furo" />
+      </g>
+      <g class="bike">
+        <circle cx="92" cy="152" r="54" />
+        <circle cx="268" cy="152" r="54" />
+        <circle cx="92" cy="152" r="5" class="cubo" />
+        <circle cx="268" cy="152" r="5" class="cubo" />
+        <path
+          d="M92 152 152 76h88l28 76M152 76l34 76 54-76M186 152l-28-76M132 60h40M240 76l-9-27h30"
+        />
+        <circle cx="186" cy="152" r="13" />
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="faixa secao" aria-labelledby="como-funciona">
+  <h2 id="como-funciona">Como funciona</h2>
+  <ol class="passos">
+    @for (passo of passos; track passo.titulo; let i = $index) {
+      <li>
+        <span class="passo-numero" aria-hidden="true">{{ i + 1 }}</span>
+        <h3>{{ passo.titulo }}</h3>
+        <p>{{ passo.texto }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section id="servicos" class="faixa secao" aria-labelledby="titulo-servicos">
+  <div class="secao-topo">
+    <h2 id="titulo-servicos">Serviços e preços</h2>
+    <p class="dica">Valores de referência de mão de obra. Peças são cobradas à parte.</p>
+  </div>
+
+  @if (carregando()) {
+    <p class="carregando">Carregando o catálogo…</p>
+  } @else if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+  } @else {
+    <div class="categorias">
+      @for (categoria of categorias(); track categoria.nome) {
+        <article class="cartao categoria">
+          <h3>{{ categoria.nome }}</h3>
+          <ul>
+            @for (s of categoria.itens; track s.id) {
+              <li>
+                <div>
+                  <p class="servico-nome">{{ s.nome }}</p>
+                  <p class="dica">{{ s.descricao }}</p>
+                </div>
+                <span class="dinheiro">{{ s.preco | currency: 'BRL' }}</span>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<section class="faixa secao horarios" aria-labelledby="titulo-horarios">
+  <div class="painel horarios-painel">
+    <div>
+      <h2 id="titulo-horarios">Horários</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Segunda a sexta</th>
+            <td class="numero">8h às 18h</td>
+          </tr>
+          <tr>
+            <th scope="row">Sábado</th>
+            <td class="numero">8h às 13h</td>
+          </tr>
+          <tr>
+            <th scope="row">Domingo e feriados</th>
+            <td>Fechado</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="horarios-cta">
+      <p>
+        Prefere falar com a gente? Ligue <strong class="numero">(11) 5555-0142</strong> ou passe na
+        Rua das Magnólias, 210.
+      </p>
+      <a class="botao primario" routerLink="/agendar">Ver horários livres</a>
+    </div>
+  </div>
+</section>

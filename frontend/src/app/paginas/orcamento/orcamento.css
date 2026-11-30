@@ -1,0 +1,48 @@
+.titulo-servicos {
+  font-size: 1.3rem;
+}
+
+.lista-servicos {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.lista-servicos label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+  cursor: pointer;
+}
+
+.lista-servicos input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--verde);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.2rem;
+  margin: 16px 0 0;
+}
+
+.total strong {
+  font-size: 1.6rem;
+}
+
+.confirmacao {
+  max-width: 640px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}

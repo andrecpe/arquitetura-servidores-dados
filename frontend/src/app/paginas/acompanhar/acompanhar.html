@@ -1,0 +1,85 @@
+<div class="faixa">
+  <header class="cabecalho-pagina">
+    <h1>Acompanhar reparo</h1>
+    <p>
+      Use o código da ordem de serviço (está no comprovante) e os 4 últimos dígitos do seu telefone.
+    </p>
+  </header>
+
+  <form class="cartao busca" [formGroup]="form" (ngSubmit)="buscar()" novalidate>
+    <div class="campo">
+      <label for="codigo">Código da ordem</label>
+      <input
+        id="codigo"
+        formControlName="codigo"
+        placeholder="PB-0001"
+        autocapitalize="characters"
+      />
+    </div>
+    <div class="campo">
+      <label for="final">Final do telefone</label>
+      <input
+        id="final"
+        formControlName="final"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="0101"
+      />
+    </div>
+    <button class="primario" type="submit" [disabled]="buscando()">
+      {{ buscando() ? 'Buscando…' : 'Consultar' }}
+    </button>
+  </form>
+  @if (form.touched && form.invalid) {
+    <p class="erro-campo">Use o formato PB-0000 e informe 4 dígitos do telefone.</p>
+  }
+  <p class="dica">Para testar: código <strong>PB-0001</strong>, final <strong>0101</strong>.</p>
+
+  @if (erro()) {
+    <p class="aviso erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (resultado(); as r) {
+    <section class="cartao resultado" aria-live="polite">
+      <div class="resultado-topo">
+        <div>
+          <p class="dica">{{ r.codigo }} · {{ r.bicicleta }}</p>
+          <h2>{{ rotulo(r.status) }}</h2>
+        </div>
+        @if (r.previsao) {
+          <p class="previsao">
+            Previsão<br /><strong>{{ r.previsao + 'T12:00:00' | date: "d 'de' MMMM" }}</strong>
+          </p>
+        }
+      </div>
+
+      <ol class="regua">
+        @for (e of etapas(); track e.status) {
+          <li
+            [class.feita]="e.feita"
+            [class.atual]="e.atual"
+            [attr.aria-current]="e.atual ? 'step' : null"
+          >
+            <span class="ponto" aria-hidden="true"></span>
+            <span>{{ e.rotulo }}</span>
+          </li>
+        }
+      </ol>
+
+      <h3>Histórico</h3>
+      <ul class="historico">
+        @for (ev of r.historico; track ev.id) {
+          <li>
+            <span class="numero">{{ ev.momento | date: 'dd/MM HH:mm' }}</span>
+            <span>
+              <strong>{{ rotulo(ev.status) }}</strong>
+              @if (ev.observacao) {
+                <span class="dica"> · {{ ev.observacao }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

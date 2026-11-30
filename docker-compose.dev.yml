@@ -1,0 +1,43 @@
+# Modo desenvolvimento (boa prática: o mesmo Compose, só com o que muda no dia a dia).
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build --wait
+#
+# - frontend: "ng serve" com o código montado do disco; salvar um arquivo recarrega o navegador.
+# - postgres: publicado em 127.0.0.1:5432 para abrir no DBeaver/psql.
+# - serviços: logs em nível DEBUG.
+# Para editar um microsserviço com hot reload, rode-o fora do Docker:
+#   cd services && mvn quarkus:dev -pl catalogo -am
+
+services:
+  frontend:
+    image: node:24-alpine
+    build: !reset null
+    working_dir: /app
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npx ng serve --host 0.0.0.0 --port 8080 --allowed-hosts pedal-de-bairro.test"]
+    read_only: false
+    volumes:
+      - ./frontend:/app
+      - node-modules-dev:/app/node_modules
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  catalogo:   { environment: { QUARKUS_LOG_LEVEL: DEBUG } }
+  clientes:   { environment: { QUARKUS_LOG_LEVEL: DEBUG } }
+  orcamentos: { environment: { QUARKUS_LOG_LEVEL: DEBUG } }
+  agenda:     { environment: { QUARKUS_LOG_LEVEL: DEBUG } }
+  ordens:     { environment: { QUARKUS_LOG_LEVEL: DEBUG } }
+  estoque:    { environment: { QUARKUS_LOG_LEVEL: DEBUG } }
+
+volumes:
+  node-modules-dev:

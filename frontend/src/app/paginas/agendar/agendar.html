@@ -1,0 +1,106 @@
+<div class="faixa">
+  <header class="cabecalho-pagina">
+    <h1>Agendar horário</h1>
+    <p>Escolha quando trazer a bicicleta. Cada horário atende até duas bikes, uma por mecânico.</p>
+  </header>
+
+  @if (confirmado(); as a) {
+    <section class="cartao confirmacao" aria-live="polite">
+      <p class="selo ok">Horário reservado</p>
+      <h2>{{ a.data + 'T' + a.hora | date: "EEEE, d 'de' MMMM 'às' HH'h'mm" }}</h2>
+      <p>
+        {{ a.nome }}, esperamos você para <strong>{{ a.servico }}</strong>. Se precisar remarcar,
+        ligue (11) 5555-0142.
+      </p>
+      <button type="button" (click)="novo()">Fazer outro agendamento</button>
+    </section>
+  } @else {
+    <div class="grade-2">
+      <section class="cartao">
+        <div class="campo">
+          <label for="data">Dia</label>
+          <input
+            id="data"
+            type="date"
+            [min]="hoje"
+            [max]="limite"
+            [value]="data()"
+            (change)="mudarData($any($event.target).value)"
+          />
+        </div>
+
+        <h2 class="rotulo-horarios">Horários livres</h2>
+        @if (carregando()) {
+          <p class="carregando">Consultando a agenda…</p>
+        } @else if (disponibilidade(); as d) {
+          @if (!d.aberto) {
+            <p class="aviso erro">A oficina não abre neste dia. Escolha outra data.</p>
+          } @else if (d.horarios.length === 0) {
+            <p class="aviso erro">Não há mais horários neste dia.</p>
+          } @else {
+            <div class="horarios" role="group" aria-label="Horários">
+              @for (h of d.horarios; track h.hora) {
+                <button
+                  type="button"
+                  class="horario"
+                  [class.escolhido]="horaEscolhida() === h.hora"
+                  [attr.aria-pressed]="horaEscolhida() === h.hora"
+                  [disabled]="h.vagas === 0"
+                  (click)="escolher(h.hora)"
+                >
+                  <span class="numero">{{ h.hora.substring(0, 5) }}</span>
+                  <small>{{
+                    h.vagas === 0 ? 'lotado' : h.vagas === 1 ? '1 vaga' : h.vagas + ' vagas'
+                  }}</small>
+                </button>
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <form class="painel" [formGroup]="form" (ngSubmit)="agendar()" novalidate>
+        <div class="campo">
+          <label for="ag-nome">Nome</label>
+          <input id="ag-nome" formControlName="nome" autocomplete="name" />
+        </div>
+        <div class="campo">
+          <label for="ag-telefone">Telefone</label>
+          <input
+            id="ag-telefone"
+            formControlName="telefone"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder="(11) 95555-0000"
+          />
+          @if (form.controls.telefone.invalid && form.controls.telefone.touched) {
+            <span class="erro-campo">Informe um telefone válido.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="ag-servico">Serviço</label>
+          <select id="ag-servico" formControlName="servico">
+            @for (s of servicos(); track s.id) {
+              <option [value]="s.nome">{{ s.nome }}</option>
+            } @empty {
+              <option value="Revisão completa">Revisão completa</option>
+            }
+          </select>
+        </div>
+        <p class="escolha" aria-live="polite">
+          @if (horaEscolhida(); as hora) {
+            {{ data() + 'T' + hora | date: "EEE, d/MM 'às' HH'h'mm" }}
+          } @else {
+            Escolha um horário ao lado.
+          }
+        </p>
+        @if (erro()) {
+          <p class="aviso erro" role="alert">{{ erro() }}</p>
+        }
+        <button class="primario" type="submit" [disabled]="enviando() || !horaEscolhida()">
+          {{ enviando() ? 'Reservando…' : 'Reservar horário' }}
+        </button>
+      </form>
+    </div>
+  }
+</div>

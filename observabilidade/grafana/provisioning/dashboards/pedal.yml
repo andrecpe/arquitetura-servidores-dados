@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: pedal-de-bairro
+    folder: Pedal de Bairro
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

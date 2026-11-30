@@ -1,0 +1,35 @@
+# Coleta de métricas da Pedal de Bairro.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alertas.yml
+
+scrape_configs:
+  # Os 6 microsserviços Quarkus (Micrometer em /q/metrics).
+  # A descoberta por DNS encontra todas as réplicas quando um serviço é escalado.
+  - job_name: microsservicos
+    metrics_path: /q/metrics
+    dns_sd_configs:
+      - names: [catalogo, clientes, orcamentos, agenda, ordens, estoque]
+        type: A
+        port: 8080
+        refresh_interval: 15s
+    relabel_configs:
+      - source_labels: [__meta_dns_name]
+        target_label: servico
+
+  # Proxy reverso Nginx (via nginx-prometheus-exporter lendo o stub_status).
+  - job_name: nginx
+    static_configs:
+      - targets: [nginx-exporter:9113]
+
+  # Banco de dados.
+  - job_name: postgres
+    static_configs:
+      - targets: [postgres-exporter:9187]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]

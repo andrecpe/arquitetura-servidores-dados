@@ -1,9 +1,11 @@
-name: CI - Pedal de Bairro
+name: CI/CD - Pedal de Bairro
 
-# Integração contínua: a cada push ou pull request, as imagens são construídas,
-# a aplicação sobe com o Compose e o proxy é testado como um navegador faria.
-# Entrega contínua: em push na main, as imagens testadas são publicadas no
-# GitHub Container Registry (ghcr.io), sem precisar cadastrar senhas.
+# Fluxo:
+#   lint ──┐
+#   backend ─┼─> integracao (Compose + E2E + escala + HTTPS + Trivy) ─> publicar (ghcr.io) ─> homologacao
+#   frontend ┘
+# Pull requests rodam até "integracao"; push na main também publica as imagens e faz o deploy
+# simulado em homologação usando exatamente as imagens publicadas.
 
 on:
   push:
@@ -11,79 +13,272 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Um push novo cancela a execução anterior do mesmo branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
-  packages: write
 
 env:
   DOMINIO: pedal-de-bairro.test
 
 jobs:
-  build-e-teste:
+  lint:
+    name: Lint de infraestrutura
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Baixar o código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Validar o docker-compose.yml
-        run: docker compose config --quiet
+      - name: Hadolint (Dockerfiles)
+        run: |
+          for f in services/Dockerfile frontend/Dockerfile proxy/Dockerfile; do
+            echo "::group::$f"
+            docker run --rm -i hadolint/hadolint:v2.15.1 hadolint - < "$f"
+            echo "::endgroup::"
+          done
 
+      - name: ShellCheck (scripts)
+        run: docker run --rm -v "$PWD/scripts:/s" koalaman/shellcheck:v0.11.0 /s/teste-e2e.sh /s/teste-escala.sh /s/gerar-certificado.sh
+
+      - name: Compose válido (base, dev e HTTPS)
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.https.yml config --quiet
+
+      - name: Regras do Prometheus
+        run: docker run --rm --entrypoint promtool -v "$PWD/observabilidade/prometheus:/cfg" prom/prometheus:v3.16.0 check config /cfg/prometheus.yml
+
+  backend:
+    name: Backend (Quarkus)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: services
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: services/**/pom.xml
+
+      # Checkstyle + testes com Postgres real (Dev Services/Testcontainers) + portão de cobertura JaCoCo.
+      - name: Checkstyle, testes e cobertura
+        run: mvn -B -ntp verify
+
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          {
+            echo "### Cobertura do backend (JaCoCo, linhas)"
+            echo "| Serviço | Cobertura |"
+            echo "|---|---|"
+            for m in catalogo clientes orcamentos agenda ordens estoque; do
+              csv="$m/target/jacoco-report/jacoco.csv"
+              if [ -f "$csv" ]; then
+                awk -F, -v m="$m" 'NR>1 {c+=$9; f+=$8} END {printf "| %s | %.1f%% |\n", m, 100*c/(c+f)}' "$csv"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Relatórios de testes e cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios-backend
+          path: |
+            services/*/target/surefire-reports/
+            services/*/target/jacoco-report/
+          retention-days: 14
+
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier
+        run: npm run format:check
+
+      # Vitest com portão de cobertura definido em angular.json (coverageThresholds).
+      - name: Testes e cobertura
+        run: npm run test:ci
+
+      - name: Auditoria de dependências (produção)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build de produção
+        run: npm run build
+
+      - name: Relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage/
+          retention-days: 14
+
+  integracao:
+    name: Integração (Docker Compose)
+    needs: [lint, backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # O bake lê o docker-compose.yml e constrói as 8 imagens em paralelo, com cache no GitHub Actions.
       - name: Construir as imagens
-        run: docker compose build
+        run: |
+          docker buildx bake -f docker-compose.yml --load \
+            --set "*.cache-from=type=gha,scope=pedal" \
+            --set "*.cache-to=type=gha,scope=pedal,mode=max"
 
-      - name: Subir site e proxy
-        run: docker compose up -d --wait
+      - name: Subir a stack
+        run: docker compose up -d --no-build --wait --wait-timeout 240
 
-      - name: Validar a configuração do Nginx
+      - name: Validar configuração do Nginx
         run: docker compose exec -T proxy nginx -t
 
-      - name: Teste do proxy pelo domínio
-        run: |
-          curl -fsS --retry 5 --retry-connrefused \
-            -H "Host: $DOMINIO" http://127.0.0.1/ -o pagina.html
-          grep -q "Pedal de Bairro" pagina.html
-          echo "Página servida pelo proxy contém 'Pedal de Bairro'."
+      - name: Teste ponta a ponta
+        run: sh scripts/teste-e2e.sh | tee e2e.txt
 
-      - name: Teste do healthcheck e do Host desconhecido
-        run: |
-          curl -fsS -H "Host: $DOMINIO" http://127.0.0.1/healthz
-          # Host fora do server_name deve ser recusado (return 444).
-          if curl -fsS -H "Host: outro.test" http://127.0.0.1/ ; then
-            echo "Host desconhecido não deveria responder"; exit 1
-          fi
+      - name: Escala horizontal (3 réplicas do catálogo)
+        run: sh scripts/teste-escala.sh 3 | tee escala.txt
 
-      - name: Teste do HTTPS (diferencial)
+      - name: HTTPS (diferencial)
         run: |
           sh scripts/gerar-certificado.sh
-          docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --wait
-          docker compose exec -T proxy nginx -t
+          docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --no-build --wait proxy
           curl -fsS -o /dev/null -w "%{http_code}\n" -H "Host: $DOMINIO" http://127.0.0.1/ | grep -q 301
-          curl -fsSk --resolve "$DOMINIO:443:127.0.0.1" "https://$DOMINIO/" | grep -q "Pedal de Bairro"
-          echo "HTTP redireciona para HTTPS e o HTTPS responde."
+          curl -fsSk --resolve "$DOMINIO:443:127.0.0.1" "https://$DOMINIO/api/catalogo/servicos" | grep -q "Revisão completa"
+          echo "HTTP redireciona para HTTPS e a API responde por HTTPS."
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### Teste ponta a ponta"; echo '```'; cat e2e.txt 2>/dev/null; echo '```'
+            echo "### Escala"; echo '```'; cat escala.txt 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Logs em caso de falha
         if: failure()
-        run: docker compose logs
+        run: docker compose logs --tail 200
+
+      # Varredura de vulnerabilidades: falha com CVE crítica que já tem correção disponível.
+      - name: Trivy (imagens)
+        run: |
+          for img in catalogo clientes orcamentos agenda ordens estoque frontend proxy; do
+            echo "::group::pedal-$img"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache" \
+              aquasec/trivy:0.76.2 image --quiet --severity CRITICAL --ignore-unfixed --exit-code 1 "pedal/pedal-$img:local"
+            echo "::endgroup::"
+          done
 
       - name: Encerrar
         if: always()
-        run: docker compose down
+        run: docker compose down -v
 
-      - name: Login no GitHub Container Registry
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: docker/login-action@v3
+  publicar:
+    name: Publicar imagens (ghcr.io)
+    needs: integracao
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      registro: ${{ steps.registro.outputs.valor }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publicar imagens (latest e SHA do commit)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - id: registro
+        run: echo "valor=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      # Reaproveita o cache do job de integração: as camadas já testadas não são recompiladas.
+      # Cada imagem recebe a tag do commit (rastreável, permite rollback) e "latest".
+      - name: Construir e publicar
+        env:
+          REGISTRO: ${{ steps.registro.outputs.valor }}
+          TAG: ${{ github.sha }}
         run: |
-          REPO=ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          for svc in site proxy; do
-            docker tag pedal-$svc:local $REPO/pedal-$svc:latest
-            docker tag pedal-$svc:local $REPO/pedal-$svc:${{ github.sha }}
-            docker push $REPO/pedal-$svc:latest
-            docker push $REPO/pedal-$svc:${{ github.sha }}
+          docker buildx bake -f docker-compose.yml --push \
+            --set "*.cache-from=type=gha,scope=pedal" \
+            --set "*.labels.org.opencontainers.image.revision=${{ github.sha }}"
+          for img in catalogo clientes orcamentos agenda ordens estoque frontend proxy; do
+            docker buildx imagetools create -t "$REGISTRO/pedal-$img:latest" "$REGISTRO/pedal-$img:$TAG"
           done
+          echo "Imagens publicadas em $REGISTRO com as tags $TAG e latest." >> "$GITHUB_STEP_SUMMARY"
+
+  homologacao:
+    name: Deploy em homologação (simulado)
+    needs: publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: homologacao
+    permissions:
+      contents: read
+      packages: read
+    env:
+      REGISTRO: ${{ needs.publicar.outputs.registro }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Mesmo procedimento de uma VM de produção: baixar as imagens publicadas e subir, sem compilar nada.
+      - name: Baixar as imagens publicadas
+        run: docker compose pull --quiet
+
+      - name: Subir com as imagens do registro
+        run: docker compose up -d --no-build --wait --wait-timeout 240
+
+      - name: Teste de fumaça
+        run: sh scripts/teste-e2e.sh
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --tail 200
+
+      - name: Encerrar
+        if: always()
+        run: docker compose down -v
