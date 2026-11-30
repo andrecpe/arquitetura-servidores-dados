@@ -1,0 +1,38 @@
+# Pedal de Bairro: site estático atrás de um proxy reverso Nginx.
+#
+#   navegador -> pedal-de-bairro.test (hosts -> 127.0.0.1) -> proxy:80 -> site:80
+#
+# Subir:    docker compose up -d --build
+# Encerrar: docker compose down
+# Com HTTPS: docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+
+name: pedal-de-bairro
+
+services:
+  site:
+    build: ./site
+    image: pedal-site:local
+    # Sem "ports": o site só é acessível pela rede interna, através do proxy.
+    expose:
+      - "80"
+    networks:
+      - interna
+    restart: unless-stopped
+
+  proxy:
+    build: ./proxy
+    image: pedal-proxy:local
+    depends_on:
+      site:
+        condition: service_healthy
+    ports:
+      # Publicado só em 127.0.0.1: a demonstração não fica exposta na rede local.
+      # Se a porta 80 estiver ocupada, troque por "127.0.0.1:8081:80".
+      - "127.0.0.1:80:80"
+    networks:
+      - interna
+    restart: unless-stopped
+
+networks:
+  interna:
+    driver: bridge

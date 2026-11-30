@@ -1,0 +1,89 @@
+name: CI - Pedal de Bairro
+
+# Integração contínua: a cada push ou pull request, as imagens são construídas,
+# a aplicação sobe com o Compose e o proxy é testado como um navegador faria.
+# Entrega contínua: em push na main, as imagens testadas são publicadas no
+# GitHub Container Registry (ghcr.io), sem precisar cadastrar senhas.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DOMINIO: pedal-de-bairro.test
+
+jobs:
+  build-e-teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Validar o docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Construir as imagens
+        run: docker compose build
+
+      - name: Subir site e proxy
+        run: docker compose up -d --wait
+
+      - name: Validar a configuração do Nginx
+        run: docker compose exec -T proxy nginx -t
+
+      - name: Teste do proxy pelo domínio
+        run: |
+          curl -fsS --retry 5 --retry-connrefused \
+            -H "Host: $DOMINIO" http://127.0.0.1/ -o pagina.html
+          grep -q "Pedal de Bairro" pagina.html
+          echo "Página servida pelo proxy contém 'Pedal de Bairro'."
+
+      - name: Teste do healthcheck e do Host desconhecido
+        run: |
+          curl -fsS -H "Host: $DOMINIO" http://127.0.0.1/healthz
+          # Host fora do server_name deve ser recusado (return 444).
+          if curl -fsS -H "Host: outro.test" http://127.0.0.1/ ; then
+            echo "Host desconhecido não deveria responder"; exit 1
+          fi
+
+      - name: Teste do HTTPS (diferencial)
+        run: |
+          sh scripts/gerar-certificado.sh
+          docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --wait
+          docker compose exec -T proxy nginx -t
+          curl -fsS -o /dev/null -w "%{http_code}\n" -H "Host: $DOMINIO" http://127.0.0.1/ | grep -q 301
+          curl -fsSk --resolve "$DOMINIO:443:127.0.0.1" "https://$DOMINIO/" | grep -q "Pedal de Bairro"
+          echo "HTTP redireciona para HTTPS e o HTTPS responde."
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs
+
+      - name: Encerrar
+        if: always()
+        run: docker compose down
+
+      - name: Login no GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagens (latest e SHA do commit)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          REPO=ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          for svc in site proxy; do
+            docker tag pedal-$svc:local $REPO/pedal-$svc:latest
+            docker tag pedal-$svc:local $REPO/pedal-$svc:${{ github.sha }}
+            docker push $REPO/pedal-$svc:latest
+            docker push $REPO/pedal-$svc:${{ github.sha }}
+          done
