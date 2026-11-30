@@ -28,7 +28,7 @@
     <surefire.version>3.5.4</surefire.version>
     <jacoco.version>0.8.14</jacoco.version>
     <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
-    <checkstyle.version>12.1.2</checkstyle.version>
+    <checkstyle.version>14.4.0</checkstyle.version>
     <!-- Portão de qualidade: cobertura mínima de linhas por serviço. -->
     <cobertura.minima>0.80</cobertura.minima>
   </properties>
