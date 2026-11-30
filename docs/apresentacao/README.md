@@ -1,6 +1,6 @@
 # Apresentação do Projeto 2
 
-Deck **"Pedal de Bairro · Apresentação do Projeto 2"**, 13 slides, com roteiro de cerca de 16 minutos e notas do apresentador em cada slide.
+Deck **"Pedal de Bairro · Apresentação do Projeto 2"**, 16 slides, com roteiro de cerca de 17 minutos e notas do apresentador em cada slide. Atualizado para a versão atual: front Angular, 6 microsserviços Quarkus, Postgres, métricas e portões de qualidade.
 
 - **Abrir e apresentar:** https://claude.ai/artifact/QHZA4NuNXmCs3QaUqPV4yK
   (privado: só abre para a conta dona; para outras pessoas, compartilhe pelo menu *Share*).
@@ -15,18 +15,17 @@ Deck **"Pedal de Bairro · Apresentação do Projeto 2"**, 13 slides, com roteir
 |---|---|---|
 | 1 | Capa | Abertura |
 | 2 | Roteiro | Abertura |
-| 3 | O negócio | Abertura |
+| 3 | As seis aplicações | Abertura |
 | 4 | Arquitetura | Arquitetura |
 | 5 | Demonstração | Arquitetura |
-| 6 | Docker | Por dentro |
-| 7 | Nginx e proxy | Por dentro |
-| 8 | Domínio | Por dentro |
-| 9 | CI/CD | Entrega |
-| 10 | Diferenciais (HTTPS e cloud) | Entrega |
-| 11 | Checklist | Fechamento |
-| 12 | Próximos passos | Fechamento |
-| 13 | Preparação (só para quem apresenta) | Fechamento |
-
-> Atenção: o deck descreve a primeira versão (site estático com `site` + `proxy`). A versão atual
-> do repositório — 6 microsserviços Quarkus, Angular, Postgres, Prometheus/Grafana e portões de
-> qualidade — aparece no slide 12 como "em desenvolvimento".
+| 6 | Microsserviços | Por dentro |
+| 7 | Docker | Por dentro |
+| 8 | Nginx e proxy (com o teste de escala) | Por dentro |
+| 9 | Domínio | Por dentro |
+| 10 | Métricas (Grafana) | Operação e entrega |
+| 11 | CI/CD | Operação e entrega |
+| 12 | Qualidade de software | Operação e entrega |
+| 13 | Diferenciais (HTTPS e cloud) | Operação e entrega |
+| 14 | Checklist | Fechamento |
+| 15 | Próximos passos | Fechamento |
+| 16 | Preparação (só para quem apresenta) | Fechamento |

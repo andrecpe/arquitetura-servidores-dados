@@ -1,26 +1,28 @@
 <section id="arquitetura">
-<p class="olho">2 · Arquitetura</p>
-<h2 class="titulo">Duas linhas: a visita e a entrega</h2>
+<p class="olho">2 · Arquitetura · critério Clareza e funcionalidade</p>
+<h2 class="titulo">Do navegador ao banco, passando pelo proxy</h2>
 <div class="diag entra" style="--i:0">
-<div class="zona" style="left:800px;top:0px;width:864px;height:270px"></div>
-<p class="rotulo-zona" style="left:830px;top:14px;width:600px">Docker Compose · rede interna</p>
-<p class="rotulo-zona" style="left:0px;top:14px;width:600px;color:#16181A">Visita ao site</p>
-<div class="no" style="left:0px;top:70px;width:300px;height:170px"><h3>Navegador</h3><p>abre o domínio da oficina</p></div>
-<div class="no" style="left:400px;top:70px;width:300px;height:170px"><h3>Arquivo hosts</h3><p>simula o DNS: aponta para 127.0.0.1</p></div>
-<div class="no no-amarelo" style="left:840px;top:70px;width:340px;height:170px"><h3>proxy · Nginx</h3><p style="color:#16181A">porta 80 · proxy reverso</p></div>
-<div class="no" style="left:1284px;top:70px;width:340px;height:170px"><h3>site · Nginx</h3><p>arquivos estáticos · sem porta no host</p></div>
-<x-connector x1="300" y1="155" x2="400" y2="155" head="end"></x-connector>
-<x-connector x1="700" y1="155" x2="840" y2="155" head="end"></x-connector>
-<x-connector x1="1180" y1="155" x2="1284" y2="155" head="end"></x-connector>
-<p class="rotulo-zona" style="left:0px;top:344px;width:600px;color:#16181A">Entrega contínua</p>
-<div class="no" style="left:0px;top:400px;width:300px;height:170px"><h3>Desenvolvedor</h3><p>git push na main</p></div>
-<div class="no no-verde" style="left:400px;top:400px;width:400px;height:170px"><h3>GitHub Actions</h3><p>build · testes · HTTPS</p></div>
-<div class="no" style="left:900px;top:400px;width:360px;height:170px"><h3>ghcr.io</h3><p>imagens pedal-site e pedal-proxy</p></div>
-<x-connector x1="300" y1="485" x2="400" y2="485" head="end"></x-connector>
-<x-connector x1="800" y1="485" x2="900" y2="485" head="end"></x-connector>
-<x-connector class="tracejado" x1="1080" y1="400" x2="1080" y2="270" head="end"></x-connector>
-<p class="rotulo" style="left:1310px;top:420px;width:354px">Em produção, o servidor baixaria essas imagens e subiria com o Compose.</p>
+<div class="zona" style="left:560px;top:0px;width:1104px;height:600px"></div>
+<p class="rotulo-zona" style="left:590px;top:14px;width:700px">Docker Compose · rede interna · 13 containers</p>
+<div class="no" style="left:0px;top:215px;width:250px;height:170px"><h3>Navegador</h3><p>pedal-de-bairro.test</p></div>
+<div class="no" style="left:0px;top:450px;width:250px;height:140px"><h3>Arquivo hosts</h3><p>simula o DNS</p></div>
+<div class="no no-amarelo" style="left:600px;top:200px;width:300px;height:200px"><h3>proxy · Nginx</h3><p style="color:#16181A">rotas, CSP, limite de taxa, TLS</p></div>
+<div class="no" style="left:1000px;top:70px;width:320px;height:140px"><h3>frontend</h3><p>Angular 22 · Nginx sem root</p></div>
+<div class="no" style="left:1000px;top:250px;width:320px;height:200px"><h3>6 microsserviços</h3><p>Quarkus 3.40 · Java 21</p><p>catálogo, clientes, orçamentos, agenda, ordens, estoque</p></div>
+<div class="no no-verde" style="left:1384px;top:270px;width:250px;height:160px"><h3>Postgres 17</h3><p>um schema por serviço</p></div>
+<div class="no" style="left:1384px;top:70px;width:250px;height:140px"><h3>Prometheus</h3><p>+ Grafana</p></div>
+<x-connector x1="250" y1="300" x2="600" y2="300" head="end"></x-connector>
+<x-connector class="tracejado" x1="125" y1="385" x2="125" y2="450" head="end"></x-connector>
+<x-connector x1="900" y1="250" x2="1000" y2="140" head="end"></x-connector>
+<x-connector x1="900" y1="340" x2="1000" y2="350" head="end"></x-connector>
+<x-connector x1="1320" y1="350" x2="1384" y2="350" head="end"></x-connector>
+<x-connector class="tracejado" x1="1250" y1="250" x2="1384" y2="160" head="end"></x-connector>
+<p class="rotulo" style="left:300px;top:250px;width:250px">127.0.0.1:80</p>
+<p class="rotulo" style="left:150px;top:398px;width:200px">resolve o nome</p>
+<p class="rotulo" style="left:920px;top:150px;width:60px">/</p>
+<p class="rotulo" style="left:908px;top:362px;width:100px">/api/*</p>
+<p class="rotulo" style="left:600px;top:470px;width:380px">Só o proxy tem porta no host. Frontend, serviços e banco ficam na rede interna.</p>
 </div>
 <div class="pg"></div>
-<aside>Percorra a linha de cima da esquerda para a direita: o navegador pergunta quem é pedal-de-bairro.test, o arquivo hosts responde 127.0.0.1, a requisição chega ao proxy na porta 80 e o proxy repassa ao site pela rede interna do Docker. Destaque que o site não tem porta publicada: só o proxy fala com o mundo. Depois a linha de baixo: o push dispara o GitHub Actions, que constrói, testa e publica as imagens no GitHub Container Registry. A seta tracejada é o passo de produção, que fica como proposta. O diagrama completo, com legenda, está em docs/arquitetura.md no repositório.</aside>
+<aside>Percorra da esquerda para a direita. O navegador pergunta quem é pedal-de-bairro.test, o arquivo hosts responde 127.0.0.1 e a requisição chega ao proxy na porta 80. O proxy decide pelo caminho: a raiz vai para o frontend, um Nginx que entrega o Angular, e cada /api/serviço vai para o microsserviço certo. Os seis serviços Quarkus gravam no mesmo Postgres, mas cada um no seu schema, então um não lê as tabelas do outro. A seta tracejada é a coleta de métricas: o Prometheus lê todos os serviços. Destaque que nada além do proxy fala com o mundo. O diagrama completo, com pipeline e produção, está em docs/arquitetura.md.</aside>
 </section>

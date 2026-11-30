@@ -1,19 +1,18 @@
 <section id="proxy">
-<p class="olho">5 · Nginx · Aulas 2 e 3 · critério Configuração do servidor</p>
-<h2 class="titulo">O proxy decide quem entra</h2>
+<p class="olho">6 · Nginx · Aulas 2 e 3 · critério Configuração do servidor</p>
+<h2 class="titulo">O proxy decide quem entra e para onde vai</h2>
 <div class="linha2">
 <div class="pilha">
-<p class="suave entra" style="--i:0">proxy/nginx.conf, o essencial:</p>
-<p class="cmd entra" style="--i:1">server {<br>  listen 80 default_server;<br>  return 444;  <span class="com"># host desconhecido</span><br>}<br>server {<br>  server_name pedal-de-bairro.test;<br>  add_header X-Frame-Options "DENY";<br>  location = /healthz { return 200; }<br>  location / {<br>    proxy_pass http://site;<br>  }<br>}</p>
+<p class="suave entra" style="--i:0">proxy/upstreams.conf e comum.conf, o essencial:</p>
+<p class="cmd entra" style="--i:1">resolver 127.0.0.11 valid=5s;<br>upstream catalogo {<br>  zone up_catalogo 64k;<br>  server catalogo:8080 resolve;<br>}<br>location /api/ {<br>  limit_req zone=api burst=40;<br>  location /api/catalogo/ {<br>    proxy_pass http://catalogo;<br>  }<br>}</p>
 </div>
 <div class="pilha">
-<p class="suave entra" style="--i:2">Teste 1 · domínio desconhecido é recusado</p>
-<p class="cmd entra" style="--i:3">curl.exe -H "Host: outro.test" http://127.0.0.1/<br><span class="ok">curl: (52) Empty reply from server</span></p>
-<p class="suave entra" style="--i:4">Teste 2 · o log mostra quem atendeu</p>
-<p class="cmd entra" style="--i:5">docker compose logs proxy --tail 1<br><span class="com">"pedal-de-bairro.test" "GET /" 200</span><br><span class="ok">upstream=172.19.0.2:80</span></p>
-<p class="pequeno suave entra" style="--i:6">Nginx em vez de Apache: menos memória para conteúdo estático e proxy_pass mais direto.</p>
+<p class="suave entra" style="--i:2">Escala sem reiniciar o proxy</p>
+<p class="cmd entra" style="--i:3">sh scripts/teste-escala.sh 3<br><span class="com">30 requisições, cabeçalho X-Instancia:</span><br><span class="ok">  10 2b787d8a5785</span><br><span class="ok">  10 86f3b876ed6d</span><br><span class="ok">  10 dfeab7404152</span></p>
+<p class="suave entra" style="--i:4">Domínio desconhecido</p>
+<p class="cmd entra" style="--i:5">curl.exe -H "Host: outro.test" http://127.0.0.1/<br><span class="ok">curl: (52) Empty reply from server</span></p>
 </div>
 </div>
 <div class="pg"></div>
-<aside>Mostre o proxy/nginx.conf. O primeiro bloco é o default_server: qualquer domínio que não seja o da oficina recebe 444 e a conexão é fechada. O segundo bloco atende pedal-de-bairro.test, adiciona cabeçalhos de segurança, tem um /healthz para o healthcheck e o pipeline, e repassa tudo ao site com proxy_pass. Rode os dois testes: o curl com Host outro.test não recebe resposta, e o log do proxy mostra o endereço interno do container que atendeu. Justificativa: Nginx é orientado a eventos, usa menos memória para estático e tem configuração de proxy mais direta; Apache faria sentido com .htaccess ou mod_php, que o site não usa.</aside>
+<aside>Mostre os arquivos do proxy. O upstream usa o DNS interno do Docker com resolve: quando o catálogo ganha réplicas, o Nginx percebe em até 5 segundos, sem reiniciar. Rode o teste de escala: 30 requisições divididas exatamente em 10, 10 e 10 entre três containers. Esse é o exemplo da loja com pico de acesso da Aula 1. Depois o teste do domínio desconhecido, que recebe 444 e tem a conexão fechada. Cite também o limite de 20 requisições por segundo por IP na API, a Content-Security-Policy e o bloqueio das rotas internas de saúde e métricas. Justificativa do Nginx: orientado a eventos, pouca memória e upstream dinâmico.</aside>
 </section>

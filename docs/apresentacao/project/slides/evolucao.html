@@ -1,14 +1,14 @@
 <section id="evolucao" class="escuro">
-<p class="olho">Próximos passos · em desenvolvimento</p>
-<h2 class="titulo">A oficina vira um sistema de verdade</h2>
+<p class="olho">Próximos passos</p>
+<h2 class="titulo">O que falta para ir a produção</h2>
 <div class="cartoes">
-<div class="cartao entra" style="--i:0;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">6 microsserviços</h3><p style="color:#B9C2BA">Quarkus: catálogo, clientes, orçamentos, agenda, ordens de serviço e estoque.</p></div>
-<div class="cartao entra" style="--i:1;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Front em Angular</h3><p style="color:#B9C2BA">Pedido de orçamento, agendamento e acompanhamento do reparo.</p></div>
-<div class="cartao entra" style="--i:2;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Postgres</h3><p style="color:#B9C2BA">Um schema por serviço, com migrações Flyway.</p></div>
-<div class="cartao entra" style="--i:3;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Métricas abertas</h3><p style="color:#B9C2BA">Prometheus e Grafana, com exportadores do Nginx e do Postgres.</p></div>
-<div class="cartao entra" style="--i:4;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Portões de qualidade</h3><p style="color:#B9C2BA">Testes, cobertura mínima, Checkstyle, ESLint, Hadolint e Trivy no pipeline.</p></div>
-<div class="cartao entra" style="--i:5;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Escala e segurança</h3><p style="color:#B9C2BA">--scale com balanceamento no proxy; containers sem root e com limites.</p></div>
+<div class="cartao entra" style="--i:0;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Login no painel</h3><p style="color:#B9C2BA">Keycloak com OIDC no Quarkus protegendo /oficina e as rotas internas.</p></div>
+<div class="cartao entra" style="--i:1;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Banco por serviço</h3><p style="color:#B9C2BA">Um usuário do Postgres por serviço, com permissão só no próprio schema.</p></div>
+<div class="cartao entra" style="--i:2;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Deploy real</h3><p style="color:#B9C2BA">VM no Lightsail, domínio público e Let's Encrypt, com aprovação manual.</p></div>
+<div class="cartao entra" style="--i:3;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Alertas que avisam</h3><p style="color:#B9C2BA">Alertmanager enviando os alertas por e-mail ou Telegram.</p></div>
+<div class="cartao entra" style="--i:4;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Backup</h3><p style="color:#B9C2BA">pg_dump noturno e snapshot diário do disco da VM.</p></div>
+<div class="cartao entra" style="--i:5;background:#242925;border-color:#3A413B"><h3 style="color:#F2C200">Crescimento</h3><p style="color:#B9C2BA">CDN na frente do proxy e banco gerenciado quando o tráfego subir.</p></div>
 </div>
 <div class="pg"></div>
-<aside>Deixe claro que esta é a próxima versão e que ainda está em desenvolvimento: não faz parte da demonstração. Ela cobre o que o material da disciplina pede além do enunciado: servidor de aplicação ao lado do servidor web (Aula 2), escala sob pico de acesso e boas práticas de Docker (Aula 1), e observabilidade. Se perguntarem sobre limitações da versão atual: não há autenticação, o deploy em produção é só uma proposta e o certificado é autoassinado.</aside>
+<aside>Feche com honestidade: o sistema funciona e está testado, mas ainda não é produção. Os limites atuais são o painel da oficina sem login, um único usuário de banco para todos os serviços, deploy apenas simulado em homologação, alertas que aparecem só no Prometheus, sem backup automatizado, e certificado autoassinado. Cada cartão é o passo que resolve um desses pontos.</aside>
 </section>

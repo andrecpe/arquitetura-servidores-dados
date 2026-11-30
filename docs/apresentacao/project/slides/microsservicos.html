@@ -1,0 +1,22 @@
+<section id="microsservicos">
+<p class="olho">4 · Microsserviços · Aula 2 · critério Configuração do servidor</p>
+<h2 class="titulo">Seis serviços, cada um dono dos seus dados</h2>
+<div style="display:grid;grid-template-columns:1fr 560px;gap:64px">
+<table class="tab entra" style="--i:0">
+<tr><th style="width:28%">Serviço</th><th>Destaque</th></tr>
+<tr><td><b>catalogo</b></td><td>Preços de referência; desativa sem apagar</td></tr>
+<tr><td><b>clientes</b></td><td>Telefone normalizado e único</td></tr>
+<tr><td><b>orcamentos</b></td><td>Chama o catálogo com timeout, retry e fallback</td></tr>
+<tr><td><b>agenda</b></td><td>Grade de horários, trava contra reserva dupla</td></tr>
+<tr><td><b>ordens</b></td><td>Etapas validadas e histórico do reparo</td></tr>
+<tr><td><b>estoque</b></td><td>Saldo nunca negativo; alerta de reposição</td></tr>
+</table>
+<div class="pilha">
+<div class="cartao entra" style="--i:1"><h3>Servidor de aplicação</h3><p>Quarkus executa as regras de negócio; o Nginx só entrega arquivos e roteia.</p></div>
+<div class="cartao entra" style="--i:2"><h3>Um schema por serviço</h3><p>Mesmo Postgres, migrações Flyway separadas. Ninguém lê a tabela do outro.</p></div>
+<div class="cartao entra" style="--i:3"><h3>O custo da escolha</h3><p>Mais containers e memória. Por isso métricas e testes deixaram de ser opcionais.</p></div>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Esta é a diferença entre servidor web e servidor de aplicação da Aula 2. O Nginx entrega o Angular e roteia; os seis serviços Quarkus executam as regras. Mostre um exemplo de regra em cada linha da tabela. O mais interessante para a turma: o serviço de orçamentos chama o catálogo pela rede interna para estimar o valor, com timeout de 2 segundos, uma nova tentativa e um plano B. Se o catálogo cair, o pedido é aceito sem estimativa em vez de dar erro. Justifique: o site seria pequeno o bastante para um monólito; a divisão foi feita para demonstrar o proxy, a escala independente e o isolamento dos dados, e o preço é mais operação.</aside>
+</section>

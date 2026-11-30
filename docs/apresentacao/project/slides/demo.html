@@ -8,14 +8,14 @@
 <x-shape kind="ellipse" style="background:#C9C5B9;width:18px;height:18px"></x-shape>
 <p class="code" style="font-size:24px;background:#FFFFFF;padding:4px 18px;border-radius:999px">http://pedal-de-bairro.test</p>
 </div>
-<img src="/_blob/a148171be1dc1882feab6d1f334340d1" alt="Página inicial do site Pedal de Bairro, com faixa amarela, cartões de serviços e horários" data-crop="1 50% 0%" style="width:854px;height:520px;object-fit:cover">
+<img src="/_blob/63f490dcb3e9eebabeb441c497c04e1f" alt="Página inicial da Pedal de Bairro feita em Angular, com faixa amarela, ilustração de bicicleta, etapas do atendimento e catálogo de serviços" style="width:854px;height:520px;object-fit:cover;object-position:top">
 </div>
 <div class="pilha">
-<div class="entra" style="--i:1"><h3>O que mostrar</h3><p class="suave">A URL na barra de endereço, os serviços com preço, os horários e o botão de orçamento.</p></div>
-<div class="entra" style="--i:2"><h3>Prova de que passa pelo proxy</h3><p class="suave">O mesmo conteúdo pelo terminal, informando o domínio no cabeçalho:</p></div>
-<p class="cmd entra" style="--i:3">curl.exe -I http://127.0.0.1/ \<br>  -H "Host: pedal-de-bairro.test"<br><span class="ok">HTTP/1.1 200 OK</span></p>
+<div class="entra" style="--i:1"><h3>O que mostrar</h3><p class="suave">Catálogo vindo da API, orçamento com estimativa ao vivo, agenda com vagas e acompanhamento do PB-0001 com final 0101.</p></div>
+<div class="entra" style="--i:2"><h3>Painel da oficina</h3><p class="suave">Em /oficina: avançar uma ordem, responder um orçamento, dar baixa no estoque.</p></div>
+<p class="cmd entra" style="--i:3">curl.exe -H "Host: pedal-de-bairro.test" \<br>  http://127.0.0.1/api/catalogo/servicos<br><span class="ok">200 · JSON dos 9 serviços</span></p>
 </div>
 </div>
 <div class="pg"></div>
-<aside>Troque para o navegador e abra http://pedal-de-bairro.test, com a URL visível. Role a página: serviços, horários, botão de orçamento. Depois, no terminal, rode o curl com o cabeçalho Host para mostrar que a resposta vem do proxy. Plano B: se o Docker ou o navegador falharem, este slide já mostra o print. A versão atual tem o site estático; a versão nova com Angular e microsserviços está em desenvolvimento e aparece no slide de próximos passos.</aside>
+<aside>Troque para o navegador e abra http://pedal-de-bairro.test, com a URL visível. Mostre a página inicial: o catálogo é carregado da API do microsserviço de catálogo. Faça um pedido de orçamento marcando dois serviços e veja a estimativa somar. Em Agendar, escolha um dia e mostre as vagas. Em Acompanhar reparo, use PB-0001 e o final 0101. Por fim, abra /oficina e avance uma ordem de etapa. No terminal, o curl com o cabeçalho Host mostra que a API também passa pelo proxy. Plano B: se algo falhar, este slide e os prints em docs/prints/ já mostram o resultado.</aside>
 </section>

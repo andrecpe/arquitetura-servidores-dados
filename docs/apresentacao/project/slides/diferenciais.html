@@ -1,10 +1,10 @@
 <section id="diferenciais">
-<p class="olho">8 · Diferenciais · Aulas 4 e 6</p>
+<p class="olho">10 · Diferenciais · Aulas 4 e 6</p>
 <h2 class="titulo">HTTPS local e um destino na nuvem</h2>
 <div class="linha2">
 <div class="pilha">
 <h3 class="entra" style="--i:0">HTTPS com certificado autoassinado</h3>
-<p class="suave entra" style="--i:1">openssl com SAN para o domínio, TLS 1.2 e 1.3, porta 80 redirecionando para 443.</p>
+<p class="suave entra" style="--i:1">openssl com SAN para o domínio, TLS 1.2 e 1.3, HTTP redirecionando para HTTPS.</p>
 <p class="cmd entra" style="--i:2">sh scripts/gerar-certificado.sh<br>docker compose -f docker-compose.yml \<br>  -f docker-compose.https.yml up -d --wait<br><br>http://pedal-de-bairro.test  <span class="ok">301</span><br>https://pedal-de-bairro.test <span class="ok">200</span></p>
 <p class="pequeno suave entra" style="--i:3">Em domínio público: Let's Encrypt com certbot e renovação automática.</p>
 </div>
@@ -13,13 +13,13 @@
 <table class="entra" style="--i:5;font-size:24px">
 <tr><th style="width:34%">Opção</th><th style="width:22%">Custo/mês*</th><th>Encaixe</th></tr>
 <tr><td>On-premises</td><td>trabalho</td><td>Cai com a internet da loja</td></tr>
-<tr><td>AWS Lightsail</td><td>~US$ 5</td><td>Escolhida: roda o mesmo Compose</td></tr>
-<tr><td>Azure App Service</td><td>~US$ 13</td><td>Caro para um site estático</td></tr>
-<tr><td>GCP Cloud Run</td><td>~US$ 0</td><td>O Google faz o papel do proxy</td></tr>
+<tr><td>AWS Lightsail 2 GB</td><td>~US$ 12</td><td>Escolhida: roda o mesmo Compose testado</td></tr>
+<tr><td>Azure Container Apps</td><td>variável</td><td>Exige reescrever o Compose</td></tr>
+<tr><td>GCP Cloud Run + SQL</td><td>~US$ 10+</td><td>O Nginx deixa de ser o proxy</td></tr>
 </table>
-<p class="pequeno suave">* Referência das páginas públicas de preço; podem mudar.</p>
+<p class="pequeno suave">* Referência das páginas públicas de preço; podem mudar. A stack usa cerca de 1,6 GB.</p>
 </div>
 </div>
 <div class="pg"></div>
-<aside>HTTPS: rode o script do certificado e suba com o arquivo de sobreposição. Mostre no navegador o redirecionamento da porta 80 para a 443 e o aviso de certificado autoassinado, que é esperado. Explique que, num domínio público, o certificado viria do Let's Encrypt, com renovação automática, e o resto da configuração não muda. Cloud: a escolha é o AWS Lightsail porque reaproveita exatamente o que foi demonstrado: docker compose pull com as imagens do ghcr.io, o mesmo nginx.conf e IP fixo para o registro A. Os valores da tabela são aproximados e vêm das páginas públicas de preço.</aside>
+<aside>HTTPS: rode o script do certificado e suba com o arquivo de sobreposição. Mostre o redirecionamento de HTTP para HTTPS e o aviso de certificado autoassinado, que é esperado. Num domínio público, o certificado viria do Let's Encrypt, com renovação automática, e o resto da configuração não muda. Cloud: a escolha é o AWS Lightsail com 2 GB, porque a stack usa cerca de 1,6 GB e a VM roda exatamente o Compose testado no CI, baixando as imagens do ghcr.io. As outras opções escalam melhor por serviço, mas exigem reescrever a infraestrutura. Os valores são aproximados.</aside>
 </section>

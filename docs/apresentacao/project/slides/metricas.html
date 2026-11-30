@@ -1,0 +1,14 @@
+<section id="metricas" class="escuro">
+<p class="olho">8 · Métricas · ferramentas open source</p>
+<h2 class="titulo">O que acontece em cada serviço, ao vivo</h2>
+<div style="display:grid;grid-template-columns:1000px 1fr;gap:56px">
+<img class="entra" style="--i:0;width:1000px;height:560px;object-fit:cover;object-position:top;border-radius:14px" src="/_blob/2506450a0f005e93e7f4910e2343132d" alt="Painel do Grafana da Pedal de Bairro com instâncias no ar, requisições, latência p95, erros, memória da JVM e eventos de negócio">
+<div class="pilha">
+<div class="entra" style="--i:1"><h3 style="color:#F2C200">Coleta</h3><p class="suave pequeno" style="margin-top:8px">Micrometer em cada serviço, exportadores do Nginx e do Postgres. O Prometheus acha as réplicas pelo DNS.</p></div>
+<div class="entra" style="--i:2"><h3 style="color:#F2C200">Negócio</h3><p class="suave pequeno" style="margin-top:8px">Orçamentos, agendamentos, ordens por etapa e peças para repor.</p></div>
+<div class="entra" style="--i:3"><h3 style="color:#F2C200">Alertas</h3><p class="suave pequeno" style="margin-top:8px">Serviço fora, banco fora, p95 acima de 500 ms, erros 5xx e estoque mínimo.</p></div>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Abra o Grafana em 127.0.0.1:3000; o painel Pedal de Bairro já vem provisionado, sem configurar nada à mão. Leia de cima para baixo: quantas instâncias estão no ar, requisições no proxy, orçamentos e agendamentos recebidos, peças para repor. Depois a latência p95 por serviço, que fica entre 10 e 40 milissegundos, e a memória da JVM. Diga que tudo é open source: Micrometer, Prometheus, Grafana e os exportadores. Mostre também a página de alertas do Prometheus. Em produção, um Alertmanager mandaria esses alertas por e-mail ou Telegram.</aside>
+</section>

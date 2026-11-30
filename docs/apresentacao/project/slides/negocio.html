@@ -1,13 +1,14 @@
 <section id="negocio">
 <p class="olho">1 · Abertura</p>
-<h2 class="titulo">O negócio e o que será mostrado</h2>
-<p class="lead" style="margin-bottom:56px">O site mostra serviços com preço, horários de funcionamento e um botão para pedir orçamento. Simples de propósito, para o foco ficar na publicação.</p>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:28px">
-<div class="cartao entra" style="--i:0"><p class="tag">Aula 1</p><h3>Docker</h3><p>Site e proxy em containers, orquestrados pelo Compose.</p></div>
-<div class="cartao entra" style="--i:1"><p class="tag">Aulas 2 e 3</p><h3>Proxy reverso</h3><p>Nginx como único ponto de entrada.</p></div>
-<div class="cartao entra" style="--i:2"><p class="tag">Aula 4</p><h3>Domínio</h3><p>pedal-de-bairro.test, resolvido pelo arquivo hosts.</p></div>
-<div class="cartao entra" style="--i:3"><p class="tag">Aula 5</p><h3>CI/CD</h3><p>A cada push, build, testes e publicação das imagens.</p></div>
+<h2 class="titulo">Seis aplicações para uma oficina de bairro</h2>
+<div class="cartoes">
+<div class="cartao entra" style="--i:0"><p class="tag">Cliente</p><h3>Catálogo</h3><p>Serviços com preço de referência, por categoria.</p></div>
+<div class="cartao entra" style="--i:1"><p class="tag">Cliente</p><h3>Orçamentos</h3><p>Pedido pelo site com estimativa ao vivo; a oficina responde.</p></div>
+<div class="cartao entra" style="--i:2"><p class="tag">Cliente</p><h3>Agenda</h3><p>Horários livres, com duas vagas por horário, e reserva.</p></div>
+<div class="cartao entra" style="--i:3"><p class="tag">Cliente e oficina</p><h3>Ordens de serviço</h3><p>Etapas do reparo; o cliente acompanha com código e telefone.</p></div>
+<div class="cartao entra" style="--i:4"><p class="tag-verde">Oficina</p><h3>Estoque</h3><p>Entradas, saídas e alerta de peças para repor.</p></div>
+<div class="cartao entra" style="--i:5"><p class="tag-verde">Oficina</p><h3>Clientes</h3><p>Cadastro dos clientes e das bicicletas de cada um.</p></div>
 </div>
 <div class="pg"></div>
-<aside>Uma frase sobre o negócio, uma frase sobre o objetivo. Os quatro cartões são o que a turma vai ver funcionando, cada um ligado a uma aula. Diga que HTTPS e a proposta de cloud entram no fim como diferenciais.</aside>
+<aside>Uma frase sobre o negócio e uma sobre o objetivo. Os seis cartões são as seis aplicações, e cada uma é um microsserviço separado. As amarelas atendem o cliente no site; as verdes ficam no painel interno da oficina. A ideia não é o tamanho do sistema, e sim ter partes reais para publicar: servidor web, servidores de aplicação, banco, proxy, métricas e pipeline.</aside>
 </section>

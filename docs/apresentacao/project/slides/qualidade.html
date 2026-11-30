@@ -1,0 +1,16 @@
+<section id="qualidade">
+<p class="olho">9 · Qualidade de software</p>
+<h2 class="titulo">Se um portão falha, nada é publicado</h2>
+<table class="tab entra" style="--i:0">
+<tr><th style="width:26%">Camada</th><th style="width:44%">Portão</th><th>Resultado</th></tr>
+<tr><td>Backend</td><td>Checkstyle · 50 testes com Postgres real</td><td class="ok-txt">0 violações · cobertura 94% a 100%</td></tr>
+<tr><td>Frontend</td><td>ESLint · Prettier · 27 testes · npm audit</td><td class="ok-txt">cobertura 94% · 0 vulnerabilidades</td></tr>
+<tr><td>Infraestrutura</td><td>Hadolint · ShellCheck · promtool</td><td class="ok-txt">0 avisos</td></tr>
+<tr><td>Imagens</td><td>Trivy: CVE crítica com correção</td><td class="ok-txt">achou 1 real no Nginx · corrigida</td></tr>
+<tr><td>Sistema</td><td>Teste ponta a ponta pelo proxy</td><td class="ok-txt">17 de 17</td></tr>
+<tr><td>Escala</td><td>Proxy distribui entre réplicas</td><td class="ok-txt">3 de 3 réplicas</td></tr>
+</table>
+<p class="suave entra" style="--i:1;margin-top:36px">Cobertura mínima exigida: 80% no backend (JaCoCo) e 75% no frontend (Vitest).</p>
+<div class="pg"></div>
+<aside>Este slide responde a pergunta "como vocês garantem que funciona". Cada linha é um portão no pipeline: se falhar, o pull request não passa e nenhuma imagem é publicada. Os testes do backend sobem um Postgres de verdade com o Quarkus Dev Services, então testam as consultas reais. O exemplo mais forte é o Trivy: ele achou uma vulnerabilidade crítica real no pacote brotli da imagem base do Nginx, e os Dockerfiles passaram a atualizar esse pacote até a imagem oficial ser corrigida. O teste ponta a ponta faz 17 verificações pelo proxy, como um navegador faria.</aside>
+</section>

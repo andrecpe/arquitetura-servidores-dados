@@ -1,18 +1,17 @@
 <section id="docker">
-<p class="olho">4 · Docker · Aula 1 · critério Uso do Docker</p>
-<h2 class="titulo">Dois containers, uma porta aberta</h2>
+<p class="olho">5 · Docker · Aula 1 · critério Uso do Docker</p>
+<h2 class="titulo">Treze containers, uma porta aberta</h2>
 <div class="linha2">
 <div class="pilha" style="gap:16px">
-<div class="cartao entra" style="--i:0;padding:26px"><h3>Imagens pequenas e fixas</h3><p>nginx:1.29-alpine com versão fixa, só os arquivos do site e HEALTHCHECK.</p></div>
-<div class="cartao entra" style="--i:1;padding:26px"><h3>Só o proxy é publicado</h3><p>O site fica só na rede interna; o proxy usa 127.0.0.1:80.</p></div>
-<div class="cartao entra" style="--i:2;padding:26px"><h3>Ordem garantida</h3><p>depends_on com service_healthy: o proxy espera o site responder.</p></div>
+<div class="cartao entra" style="--i:0;padding:24px"><h3>Imagens enxutas</h3><p>Build multi-stage, versões fixas, um Dockerfile para os 6 serviços.</p></div>
+<div class="cartao entra" style="--i:1;padding:24px"><h3>Nada roda como root</h3><p>Serviços com uid 10001, Nginx unprivileged, read-only e cap_drop: ALL.</p></div>
+<div class="cartao entra" style="--i:2;padding:24px"><h3>Limites e saúde</h3><p>CPU e memória por container; HEALTHCHECK e depends_on: service_healthy.</p></div>
 </div>
 <div class="pilha">
-<p class="suave entra" style="--i:3">Ao vivo, no terminal:</p>
-<p class="cmd entra" style="--i:4">docker compose up -d --build --wait<br>docker compose ps<br><br><span class="com">NAME     STATUS            PORTS</span><br>proxy-1  Up <span class="ok">(healthy)</span>  127.0.0.1:80-&gt;80<br>site-1   Up <span class="ok">(healthy)</span>  80/tcp</p>
-<p class="suave entra" style="--i:5">O site aparece só com 80/tcp: está ativo, mas ninguém de fora chega nele sem passar pelo proxy.</p>
+<p class="cmd entra" style="--i:3">docker compose up -d --build --wait<br>docker compose ps<br><br><span class="com">SERVICE     STATUS            PORTS</span><br>proxy       Up <span class="ok">(healthy)</span>  127.0.0.1:80-&gt;8080<br>frontend    Up <span class="ok">(healthy)</span>  8080/tcp<br>catalogo    Up <span class="ok">(healthy)</span>  8080/tcp<br>postgres    Up <span class="ok">(healthy)</span>  5432/tcp<br><span class="com">… mais 9 containers</span></p>
+<p class="suave entra" style="--i:4">Desenvolvimento usa o mesmo Compose, com docker-compose.dev.yml por cima: ng serve com recarga automática e banco acessível em 127.0.0.1:5432.</p>
 </div>
 </div>
 <div class="pg"></div>
-<aside>Abra o site/Dockerfile e aponte: imagem base com versão fixa, cópia só do necessário e HEALTHCHECK. Depois o docker-compose.yml: rede interna, porta publicada só no proxy e em 127.0.0.1, depends_on com condição de saúde. No terminal, rode docker compose ps e mostre a coluna PORTS: o proxy tem porta no host, o site não. Se perguntarem por que dois containers: separação de papéis, e o site pode ser trocado ou escalado sem mudar nada para o visitante.</aside>
+<aside>Abra o services/Dockerfile: o estágio de build compila todo o projeto Maven uma vez, e cada serviço leva só o JRE e o próprio app, rodando com um usuário sem privilégios. Depois o docker-compose.yml: o bloco x-seguro aplica a todos os containers o sistema de arquivos somente leitura, a remoção de todas as capabilities do Linux e o no-new-privileges, e cada um tem limite de CPU e memória. No terminal, rode docker compose ps e mostre a coluna PORTS: só o proxy tem porta no host, e só em 127.0.0.1. A stack inteira usa cerca de 1,6 GB de memória. Se perguntarem sobre desenvolvimento: o mesmo Compose com uma sobreposição, que é a boa prática da Aula 1.</aside>
 </section>
