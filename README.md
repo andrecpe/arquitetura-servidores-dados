@@ -1,5 +1,7 @@
 # Pedal de Bairro · Projeto 2: Meu Negócio na Nuvem
 
+[![CI - Pedal de Bairro](https://github.com/andrecpe/arquitetura-servidores-dados/actions/workflows/ci.yml/badge.svg)](https://github.com/andrecpe/arquitetura-servidores-dados/actions/workflows/ci.yml)
+
 Site institucional de uma **oficina de bicicletas fictícia**, com serviços, horários e botão para pedir orçamento. Ele é publicado com Docker, um Nginx como proxy reverso, o domínio simulado `pedal-de-bairro.test` e um pipeline de CI/CD no GitHub Actions.
 
 ![Site no navegador](docs/prints/site-pedal-de-bairro.png)
@@ -123,7 +125,7 @@ No push na `main`, as imagens que passaram nos testes são publicadas no GitHub 
 | Dockerfile | [site/Dockerfile](site/Dockerfile), [proxy/Dockerfile](proxy/Dockerfile) | Feito |
 | docker-compose.yml | [docker-compose.yml](docker-compose.yml) | Feito |
 | Nginx configurado | [proxy/nginx.conf](proxy/nginx.conf), proxy reverso com `server_name` | Feito |
-| CI/CD | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Escrito e testado localmente; falta o primeiro push no GitHub |
+| CI/CD | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Feito: [execução verde no GitHub Actions](https://github.com/andrecpe/arquitetura-servidores-dados/actions/runs/46342950447), com imagens publicadas no ghcr.io |
 | Simulação de domínio | [scripts/configurar-hosts.ps1](scripts/configurar-hosts.ps1) | Script pronto; precisa rodar como Administrador |
 | Print do site no navegador | [docs/prints/](docs/prints/) | Captura feita; falta o print com a barra de endereço |
 
