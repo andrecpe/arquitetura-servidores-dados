@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/root/.m2,sharing=locked \
     mvn -B -ntp -q package -DskipTests -Dcheckstyle.skip -Djacoco.skip
 
 
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 ARG SERVICO
 LABEL org.opencontainers.image.title="pedal-${SERVICO}" \
       org.opencontainers.image.description="Microsserviço ${SERVICO} da Pedal de Bairro" \
