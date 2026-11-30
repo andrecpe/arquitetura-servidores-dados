@@ -14,4 +14,9 @@ MSYS_NO_PATHCONV=1 openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
   -subj   "/CN=pedal-de-bairro.test/O=Pedal de Bairro" \
   -addext "subjectAltName=DNS:pedal-de-bairro.test,DNS:www.pedal-de-bairro.test,DNS:localhost"
 
+# O openssl grava a chave com permissão 600 (só o dono lê). O Nginx do container roda como
+# uid 101, outro usuário, então precisa de leitura. Aceitável para um certificado autoassinado
+# de demonstração; em produção a chave ficaria em um volume ou secret com dono uid 101.
+chmod 644 proxy/certs/pedal-de-bairro.test.key proxy/certs/pedal-de-bairro.test.crt
+
 echo "Certificado criado em proxy/certs/"
