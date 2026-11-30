@@ -1,0 +1,25 @@
+<section id="preparacao">
+<p class="olho">Bastidores · só para quem apresenta</p>
+<h2 class="titulo">Antes de começar, e se algo falhar</h2>
+<div class="linha2">
+<div class="pilha">
+<h3>10 minutos antes</h3>
+<ul style="font-size:28px;margin:0;padding-left:36px;display:flex;flex-direction:column;gap:12px">
+<li>Subir o ambiente: docker compose up -d --wait</li>
+<li>Conferir o hosts: o domínio abre no navegador</li>
+<li>Gerar o certificado, se for mostrar HTTPS</li>
+<li>Abrir as abas: site, README, Actions, terminal</li>
+<li>Aumentar a fonte do terminal</li>
+<li>Print com a URL salvo em docs/prints/</li>
+</ul>
+</div>
+<div class="pilha" style="gap:16px">
+<h3>Plano B</h3>
+<div class="cartao" style="padding:20px 28px"><h3 style="font-size:32px">Docker falhou</h3><p>Use o slide da demonstração e o print em docs/prints/.</p></div>
+<div class="cartao" style="padding:20px 28px"><h3 style="font-size:32px">Internet caiu</h3><p>Mostre a execução já registrada no Actions por print, e o ci.yml no editor.</p></div>
+<div class="cartao" style="padding:20px 28px"><h3 style="font-size:32px">Porta 80 ocupada</h3><p>Troque para 127.0.0.1:8081:80 no Compose e use :8081 na URL.</p></div>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Este slide não é para projetar; é a lista de verificação de quem apresenta. Pode escondê-lo antes de apresentar. Se a versão nova ainda estiver em desenvolvimento no dia, apresente a versão publicada no GitHub, que é a que está testada.</aside>
+</section>

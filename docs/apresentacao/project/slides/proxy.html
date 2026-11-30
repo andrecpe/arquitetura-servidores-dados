@@ -1,0 +1,19 @@
+<section id="proxy">
+<p class="olho">5 · Nginx · Aulas 2 e 3 · critério Configuração do servidor</p>
+<h2 class="titulo">O proxy decide quem entra</h2>
+<div class="linha2">
+<div class="pilha">
+<p class="suave entra" style="--i:0">proxy/nginx.conf, o essencial:</p>
+<p class="cmd entra" style="--i:1">server {<br>  listen 80 default_server;<br>  return 444;  <span class="com"># host desconhecido</span><br>}<br>server {<br>  server_name pedal-de-bairro.test;<br>  add_header X-Frame-Options "DENY";<br>  location = /healthz { return 200; }<br>  location / {<br>    proxy_pass http://site;<br>  }<br>}</p>
+</div>
+<div class="pilha">
+<p class="suave entra" style="--i:2">Teste 1 · domínio desconhecido é recusado</p>
+<p class="cmd entra" style="--i:3">curl.exe -H "Host: outro.test" http://127.0.0.1/<br><span class="ok">curl: (52) Empty reply from server</span></p>
+<p class="suave entra" style="--i:4">Teste 2 · o log mostra quem atendeu</p>
+<p class="cmd entra" style="--i:5">docker compose logs proxy --tail 1<br><span class="com">"pedal-de-bairro.test" "GET /" 200</span><br><span class="ok">upstream=172.19.0.2:80</span></p>
+<p class="pequeno suave entra" style="--i:6">Nginx em vez de Apache: menos memória para conteúdo estático e proxy_pass mais direto.</p>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Mostre o proxy/nginx.conf. O primeiro bloco é o default_server: qualquer domínio que não seja o da oficina recebe 444 e a conexão é fechada. O segundo bloco atende pedal-de-bairro.test, adiciona cabeçalhos de segurança, tem um /healthz para o healthcheck e o pipeline, e repassa tudo ao site com proxy_pass. Rode os dois testes: o curl com Host outro.test não recebe resposta, e o log do proxy mostra o endereço interno do container que atendeu. Justificativa: Nginx é orientado a eventos, usa menos memória para estático e tem configuração de proxy mais direta; Apache faria sentido com .htaccess ou mod_php, que o site não usa.</aside>
+</section>

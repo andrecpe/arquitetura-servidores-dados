@@ -1,0 +1,21 @@
+<section id="demo">
+<p class="olho">3 · Demonstração</p>
+<h2 class="titulo">O site funcionando pelo domínio</h2>
+<div style="display:grid;grid-template-columns:860px 1fr;gap:64px">
+<div class="entra" style="--i:0;border:3px solid #16181A;border-radius:16px;overflow:hidden;background:#FFFFFF">
+<div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:#E4E1D8">
+<x-shape kind="ellipse" style="background:#C9C5B9;width:18px;height:18px"></x-shape>
+<x-shape kind="ellipse" style="background:#C9C5B9;width:18px;height:18px"></x-shape>
+<p class="code" style="font-size:24px;background:#FFFFFF;padding:4px 18px;border-radius:999px">http://pedal-de-bairro.test</p>
+</div>
+<img src="/_blob/a148171be1dc1882feab6d1f334340d1" alt="Página inicial do site Pedal de Bairro, com faixa amarela, cartões de serviços e horários" data-crop="1 50% 0%" style="width:854px;height:520px;object-fit:cover">
+</div>
+<div class="pilha">
+<div class="entra" style="--i:1"><h3>O que mostrar</h3><p class="suave">A URL na barra de endereço, os serviços com preço, os horários e o botão de orçamento.</p></div>
+<div class="entra" style="--i:2"><h3>Prova de que passa pelo proxy</h3><p class="suave">O mesmo conteúdo pelo terminal, informando o domínio no cabeçalho:</p></div>
+<p class="cmd entra" style="--i:3">curl.exe -I http://127.0.0.1/ \<br>  -H "Host: pedal-de-bairro.test"<br><span class="ok">HTTP/1.1 200 OK</span></p>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Troque para o navegador e abra http://pedal-de-bairro.test, com a URL visível. Role a página: serviços, horários, botão de orçamento. Depois, no terminal, rode o curl com o cabeçalho Host para mostrar que a resposta vem do proxy. Plano B: se o Docker ou o navegador falharem, este slide já mostra o print. A versão atual tem o site estático; a versão nova com Angular e microsserviços está em desenvolvimento e aparece no slide de próximos passos.</aside>
+</section>

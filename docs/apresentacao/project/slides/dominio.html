@@ -1,0 +1,12 @@
+<section id="dominio">
+<p class="olho">6 · Domínio · Aula 4</p>
+<h2 class="titulo">Uma linha no hosts faz o papel do DNS</h2>
+<p class="cmd entra" style="--i:0;font-size:32px;margin-bottom:48px">127.0.0.1  pedal-de-bairro.test  <span class="com"># C:\Windows\System32\drivers\etc\hosts</span></p>
+<div class="cartoes">
+<div class="cartao entra" style="--i:1"><h3>Como foi feito</h3><p>scripts/configurar-hosts.ps1 adiciona a linha, como Administrador, e limpa o cache de DNS.</p></div>
+<div class="cartao entra" style="--i:2"><h3>Por que .test</h3><p>Reservado para testes (RFC 2606): nunca colide com um domínio real. Evita o .local, que cai no mDNS, e o .dev, que exige HTTPS.</p></div>
+<div class="cartao entra" style="--i:3"><h3>Em produção</h3><p>Domínio registrado no Registro.br ou na GoDaddy e um registro A apontando para o IP do servidor.</p></div>
+</div>
+<div class="pg"></div>
+<aside>Mostre a linha no arquivo hosts e o script que a adiciona. Explique que é a mesma prática da Aula 4: alterar a resolução local de um nome. Justifique o .test. Feche dizendo como seria de verdade: comprar o domínio num registrador e criar um registro A, e um CNAME para o www, apontando para o IP público do servidor.</aside>
+</section>

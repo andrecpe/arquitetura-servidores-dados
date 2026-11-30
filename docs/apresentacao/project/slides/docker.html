@@ -1,0 +1,18 @@
+<section id="docker">
+<p class="olho">4 · Docker · Aula 1 · critério Uso do Docker</p>
+<h2 class="titulo">Dois containers, uma porta aberta</h2>
+<div class="linha2">
+<div class="pilha" style="gap:16px">
+<div class="cartao entra" style="--i:0;padding:26px"><h3>Imagens pequenas e fixas</h3><p>nginx:1.29-alpine com versão fixa, só os arquivos do site e HEALTHCHECK.</p></div>
+<div class="cartao entra" style="--i:1;padding:26px"><h3>Só o proxy é publicado</h3><p>O site fica só na rede interna; o proxy usa 127.0.0.1:80.</p></div>
+<div class="cartao entra" style="--i:2;padding:26px"><h3>Ordem garantida</h3><p>depends_on com service_healthy: o proxy espera o site responder.</p></div>
+</div>
+<div class="pilha">
+<p class="suave entra" style="--i:3">Ao vivo, no terminal:</p>
+<p class="cmd entra" style="--i:4">docker compose up -d --build --wait<br>docker compose ps<br><br><span class="com">NAME     STATUS            PORTS</span><br>proxy-1  Up <span class="ok">(healthy)</span>  127.0.0.1:80-&gt;80<br>site-1   Up <span class="ok">(healthy)</span>  80/tcp</p>
+<p class="suave entra" style="--i:5">O site aparece só com 80/tcp: está ativo, mas ninguém de fora chega nele sem passar pelo proxy.</p>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Abra o site/Dockerfile e aponte: imagem base com versão fixa, cópia só do necessário e HEALTHCHECK. Depois o docker-compose.yml: rede interna, porta publicada só no proxy e em 127.0.0.1, depends_on com condição de saúde. No terminal, rode docker compose ps e mostre a coluna PORTS: o proxy tem porta no host, o site não. Se perguntarem por que dois containers: separação de papéis, e o site pode ser trocado ou escalado sem mudar nada para o visitante.</aside>
+</section>

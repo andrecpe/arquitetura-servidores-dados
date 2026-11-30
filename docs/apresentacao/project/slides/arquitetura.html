@@ -1,0 +1,26 @@
+<section id="arquitetura">
+<p class="olho">2 · Arquitetura</p>
+<h2 class="titulo">Duas linhas: a visita e a entrega</h2>
+<div class="diag entra" style="--i:0">
+<div class="zona" style="left:800px;top:0px;width:864px;height:270px"></div>
+<p class="rotulo-zona" style="left:830px;top:14px;width:600px">Docker Compose · rede interna</p>
+<p class="rotulo-zona" style="left:0px;top:14px;width:600px;color:#16181A">Visita ao site</p>
+<div class="no" style="left:0px;top:70px;width:300px;height:170px"><h3>Navegador</h3><p>abre o domínio da oficina</p></div>
+<div class="no" style="left:400px;top:70px;width:300px;height:170px"><h3>Arquivo hosts</h3><p>simula o DNS: aponta para 127.0.0.1</p></div>
+<div class="no no-amarelo" style="left:840px;top:70px;width:340px;height:170px"><h3>proxy · Nginx</h3><p style="color:#16181A">porta 80 · proxy reverso</p></div>
+<div class="no" style="left:1284px;top:70px;width:340px;height:170px"><h3>site · Nginx</h3><p>arquivos estáticos · sem porta no host</p></div>
+<x-connector x1="300" y1="155" x2="400" y2="155" head="end"></x-connector>
+<x-connector x1="700" y1="155" x2="840" y2="155" head="end"></x-connector>
+<x-connector x1="1180" y1="155" x2="1284" y2="155" head="end"></x-connector>
+<p class="rotulo-zona" style="left:0px;top:344px;width:600px;color:#16181A">Entrega contínua</p>
+<div class="no" style="left:0px;top:400px;width:300px;height:170px"><h3>Desenvolvedor</h3><p>git push na main</p></div>
+<div class="no no-verde" style="left:400px;top:400px;width:400px;height:170px"><h3>GitHub Actions</h3><p>build · testes · HTTPS</p></div>
+<div class="no" style="left:900px;top:400px;width:360px;height:170px"><h3>ghcr.io</h3><p>imagens pedal-site e pedal-proxy</p></div>
+<x-connector x1="300" y1="485" x2="400" y2="485" head="end"></x-connector>
+<x-connector x1="800" y1="485" x2="900" y2="485" head="end"></x-connector>
+<x-connector class="tracejado" x1="1080" y1="400" x2="1080" y2="270" head="end"></x-connector>
+<p class="rotulo" style="left:1310px;top:420px;width:354px">Em produção, o servidor baixaria essas imagens e subiria com o Compose.</p>
+</div>
+<div class="pg"></div>
+<aside>Percorra a linha de cima da esquerda para a direita: o navegador pergunta quem é pedal-de-bairro.test, o arquivo hosts responde 127.0.0.1, a requisição chega ao proxy na porta 80 e o proxy repassa ao site pela rede interna do Docker. Destaque que o site não tem porta publicada: só o proxy fala com o mundo. Depois a linha de baixo: o push dispara o GitHub Actions, que constrói, testa e publica as imagens no GitHub Container Registry. A seta tracejada é o passo de produção, que fica como proposta. O diagrama completo, com legenda, está em docs/arquitetura.md no repositório.</aside>
+</section>

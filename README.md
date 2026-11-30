@@ -11,6 +11,8 @@ Site de uma **oficina de bicicletas fictícia**, publicado com Docker atrás de 
 
 ![Página inicial](docs/prints/inicio.png)
 
+**Apresentação:** [docs/apresentacao](docs/apresentacao/) — deck com roteiro e notas do apresentador ([abrir no Claude](https://claude.ai/artifact/QHZA4NuNXmCs3QaUqPV4yK)).
+
 ## As seis aplicações
 
 | Aplicação | Para quem | O que faz |
@@ -292,3 +294,4 @@ Na VM ficariam o mesmo `nginx.conf`, o Let's Encrypt, snapshots diários do disc
 | Hospedagem em cloud | Seção Cloud acima |
 | Métricas e alertas | [observabilidade/](observabilidade/) |
 | Qualidade de software | Seção Qualidade acima |
+| Apresentação | [docs/apresentacao/](docs/apresentacao/) |

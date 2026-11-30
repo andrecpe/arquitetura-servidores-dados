@@ -1,0 +1,23 @@
+<section id="cicd" class="escuro">
+<p class="olho">7 · CI/CD · Aula 5 · critério CI/CD</p>
+<h2 class="titulo">Cada push vira imagem testada</h2>
+<div class="etapas" style="margin-bottom:56px">
+<div class="etapa entra" style="--i:0"><p class="n">1</p><p style="color:#16181A">Valida o Compose</p></div>
+<x-connector class="seta" head="end" style="color:#E9E6DC"></x-connector>
+<div class="etapa entra" style="--i:1"><p class="n">2</p><p style="color:#16181A">Constrói as imagens</p></div>
+<x-connector class="seta" head="end" style="color:#E9E6DC"></x-connector>
+<div class="etapa entra" style="--i:2"><p class="n">3</p><p style="color:#16181A">Sobe e espera os healthchecks</p></div>
+<x-connector class="seta" head="end" style="color:#E9E6DC"></x-connector>
+<div class="etapa entra" style="--i:3"><p class="n">4</p><p style="color:#16181A">Testa o proxy, o /healthz e o 444</p></div>
+<x-connector class="seta" head="end" style="color:#E9E6DC"></x-connector>
+<div class="etapa entra" style="--i:4"><p class="n">5</p><p style="color:#16181A">Testa o HTTPS: 301 e 200</p></div>
+<x-connector class="seta" head="end" style="color:#E9E6DC"></x-connector>
+<div class="etapa entra" style="--i:5" ><p class="n">6</p><p style="color:#16181A">Publica no ghcr.io, só na main</p></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:48px">
+<div class="entra" style="--i:6"><h3 style="color:#F2C200">Onde publica</h3><p class="suave" style="margin-top:12px">Imagens pedal-site e pedal-proxy no GitHub Container Registry, com as tags latest e o SHA do commit. O login usa o GITHUB_TOKEN, sem senha cadastrada.</p></div>
+<div class="entra" style="--i:7"><h3 style="color:#F2C200">Entrega, não deploy</h3><p class="suave" style="margin-top:12px">O pipeline entrega imagens testadas e prontas. O site roda localmente; em produção, um servidor baixaria essas imagens.</p></div>
+</div>
+<div class="pg"></div>
+<aside>Abra o .github/workflows/ci.yml e depois uma execução verde na aba Actions do repositório. Percorra as seis etapas. Destaque as boas práticas: o teste é feito como um navegador faria (pelo domínio), em caso de falha o pipeline imprime os logs e sempre encerra o ambiente, e a publicação só acontece em push na main. Onde publica: imagens no ghcr.io, com tag latest e tag do SHA do commit, o que permite voltar para qualquer versão. Seja preciso: isso é entrega contínua, não deploy contínuo; não existe endereço público. Se a internet permitir, mude um texto do site, faça push e mostre o pipeline rodando.</aside>
+</section>
