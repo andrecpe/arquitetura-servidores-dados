@@ -7,7 +7,7 @@
 # estágio para todos os serviços, porque ele não depende do ARG SERVICO.
 # Estágio 2 (runtime) leva só o JRE e o app de um serviço, sem Maven nem código-fonte.
 
-FROM maven:3.9.16-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /build
 
 # Primeiro só os poms: a camada de dependências fica em cache enquanto eles não mudam.
