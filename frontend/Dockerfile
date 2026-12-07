@@ -2,7 +2,7 @@
 #
 # Front Angular: compila com Node e serve os arquivos estáticos com Nginx sem root.
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
